@@ -1,70 +1,56 @@
-# Getting Started with Create React App
+# Hotel Booking System
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This project has a React website and a Node.js API. The API stores destinations
+and bookings in PostgreSQL. `db.json` is not used by the deployed app.
 
-## Available Scripts
+## Deploy on Render
 
-In the project directory, you can run:
+Create these three Render resources from this GitHub repository:
 
-### `npm start`
+### 1. PostgreSQL database
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Create a PostgreSQL database in Render. Copy its **Internal Database URL** for
+the API service environment variable in the next step. Do not put this URL in
+the React app or commit it to Git.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### 2. API web service
 
-### `npm test`
+Create a Render **Web Service** using this repository:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Root Directory: leave blank
+- Build Command: `npm ci`
+- Start Command: `npm run server`
+- Environment variable `DATABASE_URL`: the PostgreSQL Internal Database URL
+- Environment variable `FRONTEND_URL`: the Static Site URL from step 3
 
-### `npm run build`
+The API creates its tables and inserts the five destination records when it
+starts. It does not import old booking records from `db.json`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### 3. React static site
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Create a Render **Static Site** using the same repository:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- Root Directory: leave blank
+- Build Command: `npm ci && npm run build`
+- Publish Directory: `build`
+- Environment variable `REACT_APP_API_URL`: the API service URL, for example
+  `https://your-api-name.onrender.com`
 
-### `npm run eject`
+After both services are deployed, set `FRONTEND_URL` on the API service to the
+Static Site URL and redeploy the API. For React Router routes, add a Render
+rewrite from `/*` to `/index.html`.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Local development
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The API requires PostgreSQL. Set `DATABASE_URL` in a local `.env` file to a
+PostgreSQL connection string, then run these commands in separate terminals:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```text
+npm run server
+npm start
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+The local React development server forwards `/api` requests to the API on port
+5000. The API initializes the tables and destination records automatically.
 
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Never commit `.env` files, database credentials, or real customer details.

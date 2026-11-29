@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../api";
 import { useNavigate } from "react-router-dom";
 const Home = () => {
   const [list, setlist] = useState([]);
-  const [error, setError] = useState();
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
-    axios
-      .get("http://localhost:5000/places")
+    api
+      .get("/api/places")
       .then((item) => {
         setlist(item.data);
       })
-      .catch((err) => {
-        setError(err);
+      .catch(() => {
+        setError("Could not load destinations. Please try again later.");
       });
   }, []);
 
@@ -52,6 +52,11 @@ const Home = () => {
         </h1>
         <h3 className="text-info">Lets explore:</h3>
         <div className="container mt-4">
+          {error && (
+            <div className="alert alert-danger" role="alert">
+              {error}
+            </div>
+          )}
           <div className="row">{displayCards()}</div>
         </div>
       </div>

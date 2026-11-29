@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import { useNavigate, useParams } from "react-router-dom";
 
 const Booking = () => {
@@ -7,6 +7,8 @@ const Booking = () => {
   const { id } = useParams();
 
   const [place, setPlace] = useState(null);
+  const [placeError, setPlaceError] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [errors, setErrors] = useState({
     name: "",
     phoneno: "",
@@ -24,9 +26,12 @@ const Booking = () => {
   });
 
   useEffect(() => {
-    axios
-      .get(`http://localhost:5000/places/${id}`)
-      .then((res) => setPlace(res.data));
+    api
+      .get(`/api/places/${id}`)
+      .then((res) => setPlace(res.data))
+      .catch(() => {
+        setPlaceError("Could not load this place. Please try again later.");
+      });
   }, [id]);
   const [list, setlist] = useState({
     name: "",
@@ -121,13 +126,17 @@ const Booking = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError("");
 
     try {
-      await axios.post("http://localhost:5000/register", list);
+      await api.post("/api/register", { ...list, placeId: id });
       alert("your booking is completed");
-    } catch (err) {
-    } finally {
       navigate("/");
+    } catch (err) {
+      setSubmitError(
+        err.response?.data?.error ||
+          "Could not complete the booking. Please try again.",
+      );
     }
   };
   return (
@@ -143,6 +152,11 @@ const Booking = () => {
       <h1 className="text-white text-center mb-4">
         Let's visit {place ? place.placeName : "Loading..."}!
       </h1>
+      {placeError && (
+        <div className="alert alert-danger" role="alert">
+          {placeError}
+        </div>
+      )}
 
       <div className="row justify-content-center">
         <div className="col-md-6 mb-4">
@@ -150,6 +164,11 @@ const Booking = () => {
             className="border border-primary border-2 rounded-3 p-4 shadow bg-white"
             onSubmit={handleSubmit}
           >
+            {submitError && (
+              <div className="alert alert-danger" role="alert">
+                {submitError}
+              </div>
+            )}
             {/* Name input */}
             <div className="mb-3">
               <label htmlFor="name">Name</label>
@@ -232,7 +251,7 @@ const Booking = () => {
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={!valid.isButtonActive}
+              disabled={!valid.isButtonActive || !place}
             >
               Submit
             </button>
