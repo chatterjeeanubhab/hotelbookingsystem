@@ -68,7 +68,7 @@ const Booking = () => {
 
       case "phoneno":
         if (fieldValue.trim() === "") {
-          newErrors.phoneno = "Phone number should not be blank";
+          newErrors.phoneno = "phone number should not be blank";
           newValid.phoneno = false;
         } else if (!/^\d{10}$/.test(fieldValue)) {
           newErrors.phoneno = "Enter a valid 10-digit phone number";
