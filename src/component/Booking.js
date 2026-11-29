@@ -7,6 +7,21 @@ const Booking = () => {
   const { id } = useParams();
 
   const [place, setPlace] = useState(null);
+  const [errors, setErrors] = useState({
+    name: "",
+    phoneno: "",
+    email: "",
+    date: "",
+  });
+
+  // 3. Validity status (true/false) for each field + button
+  const [valid, setValid] = useState({
+    name: false,
+    phoneno: false,
+    email: false,
+    date: false,
+    isButtonActive: false,
+  });
 
   useEffect(() => {
     axios
@@ -24,10 +39,89 @@ const Booking = () => {
     const postname = e.target.name;
     const postvalue = e.target.value;
     setlist({ ...list, [postname]: postvalue });
+    validation(postname, postvalue);
+  };
+
+  // 5. validation updates copied objects and saves state at the end
+  const validation = (fieldName, fieldValue) => {
+    let newErrors = { ...errors };
+    let newValid = { ...valid };
+
+    switch (fieldName) {
+      case "name":
+        if (fieldValue.trim() === "") {
+          newErrors.name = "Name should not be blank";
+          newValid.name = false;
+        } else if (fieldValue.length < 3) {
+          newErrors.name = "Name must be at least 3 characters";
+          newValid.name = false;
+        } else {
+          newErrors.name = "";
+          newValid.name = true;
+        }
+        break;
+
+      case "phoneno":
+        if (fieldValue.trim() === "") {
+          newErrors.phoneno = "Phone number should not be blank";
+          newValid.phoneno = false;
+        } else if (!/^\d{10}$/.test(fieldValue)) {
+          newErrors.phoneno = "Enter a valid 10-digit phone number";
+          newValid.phoneno = false;
+        } else {
+          newErrors.phoneno = "";
+          newValid.phoneno = true;
+        }
+        break;
+
+      case "email":
+        const regex = /^[\w.-]+@[\w.-]+\.[a-zA-Z]{2,}$/;
+        if (fieldValue.trim() === "") {
+          newErrors.email = "Email should not be blank";
+          newValid.email = false;
+        } else if (!regex.test(fieldValue)) {
+          newErrors.email = "Email must be in valid format";
+          newValid.email = false;
+        } else {
+          newErrors.email = "";
+          newValid.email = true;
+        }
+        break;
+
+      case "date": {
+        const selectedDate = new Date(fieldValue);
+        const today = new Date();
+        selectedDate.setHours(0, 0, 0, 0);
+        today.setHours(0, 0, 0, 0);
+
+        if (fieldValue === "") {
+          newErrors.date = "Please select a date";
+          newValid.date = false;
+        } else if (selectedDate <= today) {
+          newErrors.date = "Date must be greater than current date";
+          newValid.date = false;
+        } else {
+          newErrors.date = "";
+          newValid.date = true;
+        }
+        break;
+      }
+
+      default:
+        break;
+    }
+
+    // Enable button only when ALL fields are true
+    newValid.isButtonActive =
+      newValid.name && newValid.phoneno && newValid.email && newValid.date;
+
+    setErrors(newErrors);
+    setValid(newValid);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
       await axios.post("http://localhost:5000/register", list);
       alert("your booking is completed");
@@ -68,6 +162,12 @@ const Booking = () => {
                 onChange={handleChange}
                 value={list.name}
               />
+              <span
+                className="text-danger d-block"
+                style={{ minHeight: "24px" }}
+              >
+                {errors.name}
+              </span>
             </div>
 
             {/* Phone input */}
@@ -82,6 +182,12 @@ const Booking = () => {
                 onChange={handleChange}
                 value={list.phoneno}
               />
+              <span
+                className="text-danger d-block"
+                style={{ minHeight: "24px" }}
+              >
+                {errors.phoneno}
+              </span>
             </div>
 
             {/* Email input */}
@@ -96,6 +202,12 @@ const Booking = () => {
                 onChange={handleChange}
                 value={list.email}
               />
+              <span
+                className="text-danger d-block"
+                style={{ minHeight: "24px" }}
+              >
+                {errors.email}
+              </span>
             </div>
 
             {/* Date input */}
@@ -109,9 +221,19 @@ const Booking = () => {
                 onChange={handleChange}
                 value={list.date}
               />
+              <span
+                className="text-danger d-block"
+                style={{ minHeight: "24px" }}
+              >
+                {errors.date}
+              </span>
             </div>
 
-            <button type="submit" className="btn btn-primary">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={!valid.isButtonActive}
+            >
               Submit
             </button>
           </form>
