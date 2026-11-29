@@ -38,6 +38,13 @@
       "email": "sns@gmail.com",
       "date": "0388-03-31",
       "id": "4GHQYZx4-AE"
+    },
+    {
+      "name": "Anubhab Chattopadhyay",
+      "phoneno": "783763",
+      "email": "anubhab@gmail.com",
+      "date": "2030-10-10",
+      "id": "7YaKvaZPJMY"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

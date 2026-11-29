@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 const Home = () => {
   const [list, setlist] = useState([]);
   const [error, setError] = useState();
+  const navigate = useNavigate();
 
   useEffect(() => {
     axios
@@ -31,7 +33,11 @@ const Home = () => {
             <div className="card-body mb-3">
               <h1 className="card-title text-success">{item.placeName}</h1>
               <h5 className="card-title">{item.description}</h5>
-              <button type="button" className="btn btn-primary">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => navigate(`/Book/${item.id}`)}
+              >
                 Book
               </button>
             </div>
