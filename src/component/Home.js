@@ -11,11 +11,9 @@ const Home = () => {
       .get("http://localhost:5000/places")
       .then((item) => {
         setlist(item.data);
-        console.log(item.data);
       })
       .catch((err) => {
         setError(err);
-        console.log(error);
       });
   }, []);
 

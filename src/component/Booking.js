@@ -11,8 +11,7 @@ const Booking = () => {
   useEffect(() => {
     axios
       .get(`http://localhost:5000/places/${id}`)
-      .then((res) => setPlace(res.data))
-      .catch((err) => console.log(err));
+      .then((res) => setPlace(res.data));
   }, [id]);
   const [list, setlist] = useState({
     name: "",
@@ -31,10 +30,8 @@ const Booking = () => {
     e.preventDefault();
     try {
       await axios.post("http://localhost:5000/register", list);
-      console.log(list);
       alert("your booking is completed");
     } catch (err) {
-      console.log(err);
     } finally {
       navigate("/");
     }
